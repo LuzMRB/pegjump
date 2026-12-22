@@ -38,12 +38,12 @@ let onboardingCompletedThisSession = false;
 // Ejemplo: desde la posición 0, puedes saltar sobre la 1 y caer en la 3
 const CONEXIONES = {
     0: [[1, 3], [2, 5]],
-    1: [[0, 2], [3, 6], [4, 8]],  // añadido salto diagonal
-    2: [[0, 1], [4, 7], [5, 9]],  // añadido salto diagonal
+    1: [[3, 6], [4, 8]],
+    2: [[4, 7], [5, 9]],
     3: [[1, 0], [4, 5], [6, 10], [7, 12]],
     4: [[7, 11], [8, 13]],
     5: [[2, 0], [4, 3], [8, 12], [9, 14]],
-    6: [[1, 0], [3, 1], [7, 8], [11, 13]],  // corregido
+    6: [[3, 1], [7, 8]],
     7: [[4, 2], [8, 9]],
     8: [[4, 1], [7, 6]],
     9: [[5, 2], [8, 7]],
@@ -453,10 +453,92 @@ function iniciarTemporizador() {
 // EVENT LISTENERS: Conectar HTML con JavaScript
 
 
-// Clic en cada posición del tablero (solo en modo juego)
+/* ===================== ARRASTRAR Y SOLTAR ===================== */
+// Usamos Pointer Events (pointerdown / pointermove / pointerup): una sola API
+// que cubre ratón, dedo y lápiz, así no hay que duplicar código mouse* / touch*.
+
+const UMBRAL_ARRASTRE = 6;   // px que hay que mover para que cuente como arrastre y no como clic
+let finUltimoArrastre = 0;   // marca de tiempo, para ignorar el 'click' que el navegador lanza al soltar
+
+// Convierte un elemento en arrastrable. `opciones` son tres funciones (callbacks):
+//   puedeArrastrar() → boolean, alEmpezar(), alSoltar(x, y)
+function hacerArrastrable(elemento, opciones) {
+    let pulsado = false;
+    let arrastrando = false;
+    let inicioX = 0;
+    let inicioY = 0;
+
+    elemento.addEventListener('pointerdown', (e) => {
+        if (!opciones.puedeArrastrar()) return;
+        pulsado = true;
+        arrastrando = false;
+        inicioX = e.clientX;
+        inicioY = e.clientY;
+        // "Pointer capture": el elemento sigue recibiendo pointermove/pointerup
+        // aunque el cursor salga de él mientras se arrastra.
+        elemento.setPointerCapture(e.pointerId);
+    });
+
+    elemento.addEventListener('pointermove', (e) => {
+        if (!pulsado) return;
+        const dx = e.clientX - inicioX;
+        const dy = e.clientY - inicioY;
+
+        if (!arrastrando) {
+            if (Math.hypot(dx, dy) < UMBRAL_ARRASTRE) return; // aún puede ser un clic
+            arrastrando = true;
+            opciones.alEmpezar();
+            elemento.classList.add('arrastrando');
+        }
+        elemento.style.transform = `translate(${dx}px, ${dy}px) scale(1.1)`;
+    });
+
+    function terminar(e, soltado) {
+        if (!pulsado) return;
+        pulsado = false;
+        if (!arrastrando) return; // no se movió: lo gestiona el evento 'click'
+        arrastrando = false;
+        finUltimoArrastre = performance.now();
+        elemento.classList.remove('arrastrando');
+        elemento.style.transform = '';
+        if (soltado) opciones.alSoltar(e.clientX, e.clientY);
+    }
+
+    elemento.addEventListener('pointerup', (e) => terminar(e, true));
+    elemento.addEventListener('pointercancel', (e) => terminar(e, false));
+}
+
+// ¿Acaba de terminar un arrastre? Entonces el 'click' que llega es del mismo gesto.
+function clicVieneDeArrastre() {
+    return performance.now() - finUltimoArrastre < 300;
+}
+
+// ¿Está el punto (x, y) cerca del centro del elemento? Somos generosos (radio = 1 ficha)
+// para que no haga falta soltar con precisión.
+function estaCerca(elemento, x, y) {
+    const rect = elemento.getBoundingClientRect();
+    const centroX = rect.left + rect.width / 2;
+    const centroY = rect.top + rect.height / 2;
+    return Math.hypot(x - centroX, y - centroY) <= rect.width;
+}
+
+// Clic y arrastre en cada posición del tablero (solo en modo juego)
 elementosTablero.forEach((elemento, indice) => {
     elemento.addEventListener('click', () => {
+        if (clicVieneDeArrastre()) return;
         if (modoActual === 'game') manejarClic(indice);
+    });
+
+    hacerArrastrable(elemento, {
+        puedeArrastrar: () => modoActual === 'game' && tablero[indice],
+        // Al empezar a arrastrar seleccionamos la ficha: así se iluminan sus destinos válidos
+        alEmpezar: () => seleccionarFicha(indice),
+        alSoltar: (x, y) => {
+            const validos = obtenerMovimientosValidos(indice);
+            const salto = validos.find(mov => estaCerca(elementosTablero[mov[1]], x, y));
+            if (salto) ejecutarMovimiento(indice, salto[1]);
+            limpiarSeleccion();
+        }
     });
 });
 
@@ -475,9 +557,9 @@ const TUTORIAL_TEXTOS = {
     es: {
         tutorial_title: "Cómo jugar",
         tutorial_step_0: "Una ficha salta sobre otra",
-        tutorial_step_1: "Tu turno — toca la ficha",
+        tutorial_step_1: "Tu turno — arrastra la ficha hasta el hueco",
         tutorial_step_2: "La ficha saltada desaparece",
-        tutorial_step_3: "Objetivo: deja solo una ficha",
+        tutorial_step_3: "En el tablero grande: sigue saltando hasta que quede solo 1 ficha",
         tutorial_play: "Jugar",
         tutorial_skip: "Saltar",
         tutorial_repeat: "Repetir tutorial"
@@ -485,9 +567,9 @@ const TUTORIAL_TEXTOS = {
     en: {
         tutorial_title: "How to play",
         tutorial_step_0: "A peg jumps over another",
-        tutorial_step_1: "Your turn — tap the peg",
+        tutorial_step_1: "Your turn — drag the peg into the hole",
         tutorial_step_2: "The jumped peg disappears",
-        tutorial_step_3: "Goal: leave only one peg",
+        tutorial_step_3: "On the full board: keep jumping until only 1 peg is left",
         tutorial_play: "Play",
         tutorial_skip: "Skip",
         tutorial_repeat: "Replay tutorial"
@@ -608,6 +690,7 @@ function aplicarClasesPaso(paso) {
 function iniciarTutorial() {
     modoActual = 'tutorial';
     tutorialPaso = 0;
+    tutorialEsperaJugada = false;
     document.body.classList.remove('modo-game');
     document.body.classList.add('modo-tutorial');
     actualizarTodoTextosTutorial();
@@ -664,19 +747,35 @@ function ejecutarPasoTutorial(paso) {
     }
 }
 
+// true solo durante el paso 1, mientras esperamos a que el usuario mueva la ficha
+let tutorialEsperaJugada = false;
+
 function activarClicsTutorial() {
-    const posiciones = document.querySelectorAll('.tutorial-pos');
-    const handler = (e) => {
-        const tpos = parseInt(e.currentTarget.dataset.tpos);
-        if (tpos === 0) {
-            posiciones.forEach(p => p.removeEventListener('click', handler));
-            animarSaltoTutorial(() => {
-                ejecutarPasoTutorial(2);
-            });
+    tutorialEsperaJugada = true;
+}
+
+function completarJugadaTutorial() {
+    if (!tutorialEsperaJugada) return;
+    tutorialEsperaJugada = false;
+    animarSaltoTutorial(() => {
+        ejecutarPasoTutorial(2);
+    });
+}
+
+// La ficha del tutorial (posición 0) acepta las dos formas de jugar: tocar o arrastrar al hueco
+const tutorialFicha = document.querySelector('.tutorial-pos[data-tpos="0"]');
+const tutorialHueco = document.querySelector('.tutorial-pos[data-tpos="2"]');
+if (tutorialFicha && tutorialHueco) {
+    tutorialFicha.addEventListener('click', () => {
+        if (clicVieneDeArrastre()) return;
+        completarJugadaTutorial();
+    });
+    hacerArrastrable(tutorialFicha, {
+        puedeArrastrar: () => tutorialEsperaJugada,
+        alEmpezar: () => {},
+        alSoltar: (x, y) => {
+            if (estaCerca(tutorialHueco, x, y)) completarJugadaTutorial();
         }
-    };
-    posiciones.forEach(pos => {
-        pos.addEventListener('click', handler);
     });
 }
 

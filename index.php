@@ -75,7 +75,7 @@
         <!-- SECCIÓN 1: El Juego -->
         <section id="juego">
             <h2 data-i18n="sectionTitle">Empieza a resolver</h2>
-            <p data-i18n="sectionInstructions">Haz clic en una ficha y luego en un hueco para saltar y eliminar fichas.</p>
+            <p class="objetivo" data-i18n="sectionGoal">Objetivo: que quede solo 1 ficha en el tablero.</p>
 
             <div class="tablero-container">
                 <div class="board-wrap">
