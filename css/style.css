@@ -50,17 +50,32 @@
     --green-lime: #8ae84f;
     --green-gradient: radial-gradient(circle at center, #0f3d2e 0%, #1b5e44 42%, #8ae84f 100%);
     --gradient-pins: radial-gradient(circle at center, #0f3d2e 0%, #1b5e44 40%, #8ae84f 100%);
-    --ui-bg-top: #f8f6f2;
-    --ui-bg-bottom: #eceae6;
+    --ui-bg-top: #f6ecdb;
+    --ui-bg-bottom: #e2cfb2;
     --ui-surface-top: #f7f5f2;
     --ui-surface-mid: #f2efea;
     --ui-surface-bottom: #e7e3dd;
     --ui-shadow: rgba(16, 24, 40, 0.08);
-    --ui-text: #1f2937;
-    --ui-text-muted: #6b7280;
-    --ui-peg-light: #f7f8fa;
-    --ui-peg-mid: #e4e8ee;
-    --ui-peg-dark: #cdd3dc;
+    --ui-text: #3b2414;
+    --ui-text-muted: #8a6b52;
+    --ui-peg-light: #fff4dc;
+    --ui-peg-mid: #ecd0a0;
+    --ui-peg-dark: #c99a5c;
+
+    /* Tema madera: nogal para el tablero, arce claro para las fichas, oro para resaltar */
+    --madera-clara: #b07a44;
+    --madera-media: #8a5a2c;
+    --madera-oscura: #5a3719;
+    --madera-canto: #3a2210;
+    --madera-hueco: #1f1007;
+    --oro: 255, 205, 110;   /* en formato R, G, B para poder usarlo dentro de rgba() */
+    /* Veta de la madera: rayas finas semitransparentes superpuestas, casi horizontales.
+       Se reutiliza en el tablero, el tutorial y la barra de botones. */
+    --veta:
+        repeating-linear-gradient(178deg, rgba(50, 25, 8, 0) 0 7px, rgba(50, 25, 8, 0.13) 7px 8px, rgba(50, 25, 8, 0) 8px 19px, rgba(50, 25, 8, 0.08) 19px 21px),
+        repeating-linear-gradient(181.5deg, rgba(255, 225, 175, 0.07) 0 3px, rgba(255, 225, 175, 0) 3px 13px);
+    /* Esfera de madera clara: el degradado radial descentrado simula una luz arriba a la izquierda */
+    --esfera: radial-gradient(circle at 34% 28%, #fff7e2 0%, #f1d6a6 26%, #cd9c5d 66%, #8f6230 100%);
     --ui-hole-edge: #d9ddd6;
     --ui-hole-core: #b7bec8;
 
@@ -230,16 +245,16 @@ header .container {
 .lang-selector a {
     text-decoration: none;
     padding: 0 4px;
-    color: #6B7280;
+    color: var(--ui-text-muted);
     transition: color 0.2s ease;
 }
 
 .lang-selector a:hover {
-    color: var(--green-mid);
+    color: var(--madera-media);
 }
 
 .lang-selector a.active {
-    background: linear-gradient(135deg, var(--green-forest), var(--green-mid));
+    background: linear-gradient(135deg, var(--madera-oscura), var(--madera-media));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -247,7 +262,7 @@ header .container {
 }
 
 .lang-selector a.active:hover {
-    background: linear-gradient(135deg, var(--green-forest), var(--green-mid), var(--green-lime));
+    background: linear-gradient(135deg, var(--madera-oscura), var(--madera-media), var(--madera-clara));
     -webkit-background-clip: text;
     background-clip: text;
 }
@@ -277,30 +292,30 @@ header h1 {
     margin-bottom: 0;
     text-shadow:
         0 1px 0 rgba(255, 255, 255, 0.62),
-        0 6px 12px rgba(16, 24, 40, 0.18);
+        0 6px 12px rgba(58, 34, 16, 0.25);
 }
 
 .title-peg {
     font-weight: 800;
-    background: linear-gradient(180deg, #ffffff 0%, #eef2f7 58%, #d7dee8 100%);
+    background: linear-gradient(180deg, var(--madera-clara) 0%, var(--madera-media) 55%, var(--madera-oscura) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    -webkit-text-stroke: 1px rgba(186, 194, 206, 0.58);
+    -webkit-text-stroke: 1px rgba(58, 34, 16, 0.35);
 }
 
 .title-jump {
     font-weight: 800;
-    background: linear-gradient(180deg, #ffffff 0%, #eef2f7 58%, #d7dee8 100%);
+    background: linear-gradient(180deg, var(--madera-clara) 0%, var(--madera-media) 55%, var(--madera-oscura) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    -webkit-text-stroke: 1px rgba(186, 194, 206, 0.58);
+    -webkit-text-stroke: 1px rgba(58, 34, 16, 0.35);
 }
 
 .subtitulo {
     font-size: clamp(0.9em, 1.4vh, 1.02em);
-    color: #6B7076;
+    color: var(--ui-text-muted);
     font-weight: 400;
     max-width: 34ch;
     margin-inline: auto;
@@ -344,7 +359,23 @@ section#juego h2 {
 }
 
 section#juego > p {
-    display: none;
+    text-align: center;
+    max-width: 34ch;
+    margin: 0 auto;
+    color: var(--ui-text-muted);
+    font-size: clamp(0.85em, 1.6vh, 1em);
+    line-height: 1.4;
+}
+
+section#juego > p.objetivo {
+    color: var(--ui-text);
+    font-weight: 600;
+}
+
+/* La base del tablero (::before) sobresale por arriba de su contenedor:
+   dejamos aire para que el texto no se monte sobre la punta del triángulo. */
+section#juego > p:last-of-type {
+    margin-bottom: clamp(14px, 2.4vh, 34px);
 }
 
 
@@ -488,60 +519,48 @@ section#juego > p {
     z-index: 1;
 }
 
-/* Base triangular con look matte soft-modern */
-.tablero::before {
+/* Tablero de madera en 3D, hecho con dos capas con la misma forma triangular (clip-path):
+   ::before = el CANTO (más oscuro y desplazado hacia abajo) → da sensación de grosor
+   ::after  = la CARA superior con la veta
+   Truco: clip-path recorta también las sombras (box-shadow), por eso el grosor
+   se dibuja con una segunda capa y no con una sombra. */
+.tablero::before,
+.tablero::after {
     content: "";
     position: absolute;
-    inset: clamp(-74px, -8.2vh, -52px) clamp(-60px, -5.8vw, -44px) clamp(-86px, -9vh, -60px);
-    background: linear-gradient(168deg, var(--ui-surface-top) 0%, var(--ui-surface-mid) 45%, #dfdbd4 100%);
-    border: 1px solid rgba(210, 205, 196, 0.95);
+    inset: clamp(-74px, -8.2vh, -52px) clamp(-60px, -5.8vw, -44px) clamp(-58px, -6.2vh, -42px);
+    /* Triángulo con las esquinas redondeadas: cada esquina son 5 puntos que aproximan un arco */
     clip-path: polygon(
-        50% 5%,
-        55% 7%,
-        58% 12%,
-        90% 86%,
-        89% 90%,
-        85% 93%,
-        15% 93%,
-        11% 90%,
-        10% 86%,
-        42% 12%,
-        45% 7%
+        44.5% 9%, 46.5% 6.3%, 48.5% 5.2%, 50% 5%, 51.5% 5.2%, 53.5% 6.3%, 55.5% 9%,
+        90% 85%, 90.6% 88%, 90% 90.8%, 88.2% 92.5%, 85.5% 93%,
+        14.5% 93%, 11.8% 92.5%, 10% 90.8%, 9.4% 88%, 10% 85%
     );
-    border-radius: 58px;
-    box-shadow:
-        0 24px 36px rgba(16, 24, 40, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.7),
-        inset 0 -10px 22px rgba(158, 163, 173, 0.2);
+    pointer-events: none;
+}
+
+.tablero::before {
+    background: linear-gradient(180deg, var(--madera-oscura) 0%, var(--madera-canto) 100%);
+    transform: translateY(clamp(8px, 1.5vh, 14px));
     z-index: -2;
 }
 
 .tablero::after {
+    background:
+        linear-gradient(115deg, rgba(255, 235, 200, 0.28) 0%, rgba(255, 235, 200, 0) 38%, rgba(30, 14, 4, 0.22) 100%),
+        var(--veta),
+        linear-gradient(180deg, var(--madera-clara) 0%, var(--madera-media) 100%);
+    z-index: -1;
+}
+
+/* Sombra del tablero sobre la "mesa": una elipse difuminada bajo la base */
+.board-wrap::before {
     content: "";
     position: absolute;
-    inset: clamp(-52px, -5.8vh, -36px) clamp(-40px, -3.8vw, -28px) clamp(-62px, -6.8vh, -44px);
-    clip-path: polygon(
-        50% 8%,
-        54% 10%,
-        57% 15%,
-        84% 83%,
-        83% 86%,
-        80% 88%,
-        20% 88%,
-        17% 86%,
-        16% 83%,
-        43% 15%,
-        46% 10%
-    );
-    border-radius: 52px;
-    background:
-        radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0) 65%),
-        linear-gradient(182deg, #f7f5f2 0%, #ebe7e1 100%);
-    box-shadow:
-        inset 0 0 0 clamp(8px, 0.85vw, 12px) rgba(222, 217, 208, 0.75),
-        inset 0 6px 10px rgba(255, 255, 255, 0.6),
-        inset 0 -10px 14px rgba(178, 184, 195, 0.22);
-    z-index: -1;
+    left: -12%;
+    right: -12%;
+    bottom: clamp(-56px, -6vh, -40px);
+    height: clamp(40px, 7vh, 64px);
+    background: radial-gradient(ellipse at center, rgba(58, 34, 16, 0.42) 0%, rgba(58, 34, 16, 0) 68%);
     pointer-events: none;
 }
 
@@ -554,8 +573,11 @@ section#juego > p {
     width: var(--peg-size);
     height: var(--peg-size);
     border-radius: 50%;
-    border: 1px solid rgba(196, 202, 211, 0.9);
+    border: 1px solid transparent;
     cursor: pointer;
+    position: relative;
+    /* touch-action: none → en móvil, arrastrar una ficha no hace scroll de la página */
+    touch-action: none;
     transition: transform var(--transicion-rapida),
                 background-color var(--transicion-normal),
                 box-shadow var(--transicion-normal),
@@ -563,61 +585,100 @@ section#juego > p {
     opacity: 1;
 }
 
-/* Ficha minimalista soft-modern */
+/* Ficha: bola verde con relieve. Se distingue del hueco por COLOR, TAMAÑO y SOMBRA
+   (no solo por un tono de gris), para que se vea de un vistazo qué es cada cosa. */
 .posicion.ficha {
-    background: radial-gradient(circle at 30% 24%, var(--ui-peg-light) 0%, var(--ui-peg-mid) 56%, var(--ui-peg-dark) 100%);
-    border-color: rgba(188, 196, 208, 0.95);
+    background: var(--esfera);
+    border-color: rgba(90, 55, 25, 0.55);
+    cursor: grab;
+    /* 3 sombras: la que proyecta sobre el tablero, la de contacto, y el lado oscuro de la esfera */
     box-shadow:
-        0 10px 16px rgba(16, 24, 40, 0.12),
-        0 2px 4px rgba(16, 24, 40, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.88);
+        0 9px 10px rgba(25, 12, 3, 0.5),
+        0 2px 3px rgba(25, 12, 3, 0.45),
+        inset 0 -5px 7px rgba(90, 50, 15, 0.4);
 }
 
+/* Brillo especular: el reflejo pequeño que hace que un círculo parezca una bola */
+.posicion.ficha::after,
+.tutorial-pos.tutorial-ficha::after {
+    content: "";
+    position: absolute;
+    top: 12%;
+    left: 20%;
+    width: 34%;
+    height: 24%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 70%);
+    pointer-events: none;
+}
+
+/* Hueco: el div sigue midiendo lo mismo (zona de clic cómoda), pero solo se
+   dibuja un agujero pequeño y oscuro en el centro con un pseudo-elemento. */
 .posicion.vacia {
-    background: radial-gradient(circle at 45% 35%, var(--ui-hole-edge) 0%, #c2c9d1 42%, var(--ui-hole-core) 100%);
-    border-color: rgba(185, 191, 201, 0.9);
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.posicion.vacia::before {
+    content: "";
+    position: absolute;
+    inset: 27%;
+    border-radius: 50%;
+    /* Agujero taladrado: fondo casi negro, sombra interior arriba y un filo de luz abajo */
+    background: radial-gradient(circle at 50% 70%, #3a2010 0%, var(--madera-hueco) 65%);
     box-shadow:
-        inset 0 10px 14px rgba(120, 129, 142, 0.28),
-        inset 0 -3px 6px rgba(255, 255, 255, 0.7),
-        0 1px 2px rgba(255, 255, 255, 0.45);
+        inset 0 4px 5px rgba(0, 0, 0, 0.75),
+        0 1px 0 rgba(255, 225, 175, 0.4);
 }
 
 .posicion.ficha:hover {
     transform: scale(1.08);
     box-shadow:
-        0 12px 20px rgba(16, 24, 40, 0.16),
-        0 0 12px rgba(255, 255, 255, 0.38);
+        0 13px 14px rgba(25, 12, 3, 0.5),
+        0 2px 3px rgba(25, 12, 3, 0.4),
+        inset 0 -5px 7px rgba(90, 50, 15, 0.4);
 }
 
 .posicion.ficha.seleccionada {
-    background: radial-gradient(circle at 30% 24%, #ffffff 0%, #eef2f7 58%, #d7dee8 100%);
     transform: scale(1.05);
     box-shadow:
-        0 0 0 4px rgba(100, 180, 255, 0.5),
-        inset 0 1px 0 rgba(255, 255, 255, 0.88),
-        0 2px 6px rgba(0, 0, 0, 0.12);
+        0 0 0 4px rgba(var(--oro), 0.9),
+        0 9px 10px rgba(25, 12, 3, 0.5),
+        inset 0 -5px 7px rgba(90, 50, 15, 0.4);
     transition: all 0.2s ease;
+}
+
+/* Ficha mientras se arrastra: va por encima de todo y sigue al dedo sin retardo.
+   pointer-events: none no hace falta porque usamos "pointer capture" en JS. */
+.posicion.ficha.arrastrando,
+.tutorial-pos.arrastrando {
+    z-index: 10;
+    cursor: grabbing;
+    transition: none;
+    animation: none;
+    box-shadow: 0 22px 22px rgba(25, 12, 3, 0.45), inset 0 -5px 7px rgba(90, 50, 15, 0.4);
 }
 
 .posicion.vacia.movimiento-valido {
     animation: highlight-pulse 1.5s ease-in-out infinite;
-    border: 2.5px solid rgba(100, 180, 255, 0.4);
+    border: 2.5px solid rgba(var(--oro), 0.85);
     cursor: pointer;
 }
 
 @keyframes highlight-pulse {
     0%, 100% {
-        box-shadow: 0 0 0 0 rgba(100, 180, 255, 0.4);
-        background: rgba(100, 180, 255, 0.08);
+        box-shadow: 0 0 0 0 rgba(var(--oro), 0.55);
+        background: rgba(var(--oro), 0.12);
     }
     50% {
-        box-shadow: 0 0 0 12px rgba(100, 180, 255, 0);
-        background: rgba(100, 180, 255, 0.15);
+        box-shadow: 0 0 0 12px rgba(var(--oro), 0);
+        background: rgba(var(--oro), 0.28);
     }
 }
 
 .tablero.tiene-seleccion .posicion.ficha:not(.seleccionada) {
-    opacity: 0.65;
+    opacity: 0.8;
     transition: opacity 0.2s ease;
 }
 
@@ -692,20 +753,20 @@ section#juego > p {
     padding: clamp(10px, 1.2vh, 14px) clamp(18px, 2.4vw, 24px);
     border-radius: 999px;
     background:
-        radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0) 65%),
-        linear-gradient(182deg, #f7f5f2 0%, #ebe7e1 100%);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(222, 217, 208, 0.75);
+        var(--veta),
+        linear-gradient(180deg, var(--madera-clara) 0%, var(--madera-media) 100%);
+    border: 1px solid var(--madera-oscura);
+    /* Listón de madera: luz arriba, canto oscuro abajo (sombra sin difuminar) y sombra sobre la mesa */
     box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.45),
-        0 10px 24px rgba(16, 24, 40, 0.08);
+        inset 0 1px 0 rgba(255, 235, 200, 0.45),
+        0 5px 0 var(--madera-canto),
+        0 16px 22px rgba(58, 34, 16, 0.3);
     flex-shrink: 0;
 }
 
 .control-btn {
     border-radius: 50%;
-    border: 1px solid rgba(197, 205, 216, 0.7);
+    border: 1px solid rgba(90, 55, 25, 0.55);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -726,12 +787,12 @@ section#juego > p {
     color: var(--ui-text);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.85),
-        0 8px 14px rgba(16, 24, 40, 0.11);
+        0 6px 8px rgba(25, 12, 3, 0.4);
 }
 
 .control-btn-sec:hover {
     transform: translateY(-2px);
-    border-color: rgba(176, 184, 197, 0.85);
+    border-color: rgba(90, 55, 25, 0.8);
     box-shadow:
         0 10px 18px rgba(16, 24, 40, 0.12);
 }
@@ -747,20 +808,20 @@ section#juego > p {
 .control-btn-primary {
     width: clamp(60px, 7vh, 68px);
     height: clamp(60px, 7vh, 68px);
-    background: #ffffff;
-    border: 1px solid rgba(185, 191, 201, 0.9);
+    background: radial-gradient(circle at 30% 24%, #ffffff 0%, var(--ui-peg-light) 50%, var(--ui-peg-mid) 100%);
+    border: 1px solid rgba(90, 55, 25, 0.55);
     color: var(--ui-text);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.88),
-        0 10px 18px rgba(16, 24, 40, 0.14),
-        0 0 12px rgba(52, 199, 89, 0.2);
+        0 8px 10px rgba(25, 12, 3, 0.45),
+        0 0 12px rgba(var(--oro), 0.35);
 }
 
 .control-btn-primary:hover {
     transform: scale(1.05);
     box-shadow:
         0 10px 22px rgba(16, 24, 40, 0.12),
-        0 0 20px rgba(123, 191, 154, 0.3);
+        0 0 20px rgba(var(--oro), 0.5);
 }
 
 .control-btn-primary:active {
@@ -768,7 +829,7 @@ section#juego > p {
     box-shadow:
         inset 0 2px 6px rgba(148, 157, 171, 0.16),
         0 6px 12px rgba(16, 24, 40, 0.08),
-        0 0 12px rgba(123, 191, 154, 0.22);
+        0 0 12px rgba(var(--oro), 0.3);
 }
 
 .control-icon {
@@ -1133,6 +1194,133 @@ section:not(#juego) {
 }
 
 
+/*  MÓVILES EN VERTICAL: aire entre el objetivo, el tablero y las estadísticas.
+    La madera del tablero (::before/::after) sobresale de su contenedor, así que
+    sin este margen el texto tocaba la punta del triángulo. */
+@media screen and (max-width: 480px) and (orientation: portrait) {
+    section#juego > p:last-of-type {
+        margin-bottom: 28px;
+    }
+
+    .stats-panel {
+        margin-top: clamp(22px, 3.4vh, 30px);
+    }
+}
+
+/*  PANTALLAS BAJITAS EN VERTICAL (p. ej. iPhone SE: 320x568)
+    Media query por ALTURA: lo que falta aquí es alto, no ancho.
+    Quitamos lo prescindible para que tablero y botones quepan sin recortes. */
+@media screen and (max-height: 620px) and (orientation: portrait) {
+    .subtitulo,
+    footer p + p {
+        display: none;
+    }
+
+
+    .controles {
+        margin-top: 8px;
+        padding: 6px 14px 8px;
+    }
+}
+
+/*  MÓVILES MUY ESTRECHOS: el título se encoge para no chocar con el selector de idioma */
+@media screen and (max-width: 360px) {
+    header h1 {
+        font-size: 1.55rem;
+    }
+}
+
+/*  MÓVIL EN HORIZONTAL (poca altura, mucho ancho)
+    En columna no cabe, así que pasamos a DOS COLUMNAS con CSS Grid:
+    el tablero a la izquierda y objetivo + estadísticas + botones a la derecha. */
+@media screen and (max-height: 520px) and (orientation: landscape) {
+    .subtitulo,
+    footer {
+        display: none;
+    }
+
+    header {
+        padding-top: max(6px, env(safe-area-inset-top));
+        padding-bottom: 0;
+    }
+
+    header h1 {
+        font-size: 1.7rem;
+    }
+
+    :root {
+        /* Aquí el tamaño lo manda la altura (vh), que es lo que escasea */
+        --tamano-ficha: clamp(24px, 9.5vh, 44px);
+        --gap-tablero: clamp(3px, 1vh, 6px);
+        --board-size: calc(var(--tamano-ficha) * 7.4);
+    }
+
+    section#juego {
+        display: grid;
+        /* minmax(0, 300px): la columna derecha mide como mucho 300px y puede encoger si no hay sitio */
+        grid-template-columns: auto minmax(0, 300px);
+        align-content: center;
+        justify-content: center;
+        align-items: center;
+        column-gap: clamp(12px, 4vw, 72px);
+        padding: 0 16px;
+    }
+
+    .tablero-container {
+        grid-column: 1;
+        grid-row: 1 / span 3;   /* el tablero ocupa las 3 filas de la izquierda */
+        margin: 0;
+        padding: 15vh 50px 14vh;
+    }
+
+    .tablero::before,
+    .tablero::after {
+        inset: -13vh clamp(-60px, -5.8vw, -44px) -10vh;
+    }
+
+    .board-wrap::before {
+        bottom: -11vh;
+        height: 9vh;
+    }
+
+    section#juego > p.objetivo {
+        grid-column: 2;
+        align-self: end;
+        max-width: 22ch;
+        margin-bottom: 4px;
+    }
+
+    .stats-panel {
+        grid-column: 2;
+        margin-top: 0;
+        gap: 8px;
+    }
+
+    .stat-label {
+        font-size: 0.6em;
+        letter-spacing: 0.06em;
+    }
+
+    .controles {
+        grid-column: 2;
+        align-self: start;
+        width: 100%;
+        gap: 10px;
+        margin-top: 4px;
+        padding: 6px 10px 8px;
+    }
+
+    .control-btn-sec {
+        width: 46px;
+        height: 46px;
+    }
+
+    .control-btn-primary {
+        width: 54px;
+        height: 54px;
+    }
+}
+
 /* 
    14. PRINT STYLESHEET — @media print 
    
@@ -1264,10 +1452,15 @@ body.modo-tutorial main {
     align-items: center;
     justify-content: center;
     padding: 2.5rem 3.5rem;
-    background: rgba(255, 255, 255, 0.45);
+    background:
+        linear-gradient(115deg, rgba(255, 235, 200, 0.28) 0%, rgba(255, 235, 200, 0) 38%, rgba(30, 14, 4, 0.22) 100%),
+        var(--veta),
+        linear-gradient(180deg, var(--madera-clara) 0%, var(--madera-media) 100%);
     border-radius: 24px;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 235, 200, 0.45),
+        0 10px 0 var(--madera-canto),
+        0 26px 30px rgba(58, 34, 16, 0.3);
 }
 
 .tutorial-pos {
@@ -1280,16 +1473,13 @@ body.modo-tutorial main {
 }
 
 .tutorial-pos.tutorial-ficha {
-    background: radial-gradient(circle at 38% 32%,
-        rgba(255,255,255,0.95) 0%,
-        rgba(230,235,240,0.9) 40%,
-        rgba(200,210,220,0.85) 70%,
-        rgba(170,185,200,0.8) 100%);
+    background: var(--esfera);
+    cursor: grab;
+    touch-action: none;
     box-shadow:
-        inset 0 2px 4px rgba(255,255,255,0.9),
-        inset 0 -2px 4px rgba(0,0,0,0.08),
-        0 3px 8px rgba(0,0,0,0.1),
-        0 1px 3px rgba(0,0,0,0.06);
+        0 14px 16px rgba(25, 12, 3, 0.5),
+        0 3px 4px rgba(25, 12, 3, 0.45),
+        inset 0 -9px 12px rgba(90, 50, 15, 0.4);
 }
 
 .tutorial-ficha-origen {
@@ -1297,8 +1487,8 @@ body.modo-tutorial main {
 }
 
 @keyframes tutorial-pulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(100, 180, 255, 0.5), inset 0 2px 4px rgba(255,255,255,0.9), 0 3px 8px rgba(0,0,0,0.1); }
-    50% { box-shadow: 0 0 0 16px rgba(100, 180, 255, 0), inset 0 2px 4px rgba(255,255,255,0.9), 0 3px 8px rgba(0,0,0,0.1); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(var(--oro), 0.8), 0 14px 16px rgba(25, 12, 3, 0.5), inset 0 -9px 12px rgba(90, 50, 15, 0.4); }
+    50% { box-shadow: 0 0 0 16px rgba(var(--oro), 0), 0 14px 16px rgba(25, 12, 3, 0.5), inset 0 -9px 12px rgba(90, 50, 15, 0.4); }
 }
 
 .tutorial-ficha-intermedia {
@@ -1308,13 +1498,24 @@ body.modo-tutorial main {
 .tutorial-hueco-destino {
     background: transparent !important;
     box-shadow: none !important;
-    border: 2.5px dashed rgba(100, 180, 255, 0.45);
+    border: 2.5px dashed rgba(var(--oro), 0.6);
     animation: tutorial-glow 2s ease-in-out infinite;
 }
 
+.tutorial-hueco-destino::before {
+    content: "";
+    position: absolute;
+    inset: 27%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 70%, #3a2010 0%, var(--madera-hueco) 65%);
+    box-shadow:
+        inset 0 6px 8px rgba(0, 0, 0, 0.75),
+        0 1px 0 rgba(255, 225, 175, 0.4);
+}
+
 @keyframes tutorial-glow {
-    0%, 100% { border-color: rgba(100, 180, 255, 0.3); }
-    50% { border-color: rgba(100, 180, 255, 0.7); }
+    0%, 100% { border-color: rgba(var(--oro), 0.4); }
+    50% { border-color: rgba(var(--oro), 1); }
 }
 
 .tutorial-ficha-mover {
@@ -1362,22 +1563,22 @@ body.modo-tutorial main {
 }
 
 .tutorial-btn-play {
-    background: linear-gradient(135deg, #a8d8ea, #7ec8c8);
-    color: white;
+    background: linear-gradient(180deg, var(--madera-clara), var(--madera-media));
+    color: #fff7e2;
     border: none;
     padding: 0.9rem 2.5rem;
     border-radius: 16px;
     font-size: 1.15rem;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 4px 20px rgba(126, 200, 200, 0.3);
+    box-shadow: 0 4px 0 var(--madera-canto), 0 12px 18px rgba(58, 34, 16, 0.3);
     transition: all 0.3s ease;
     letter-spacing: 0.02em;
 }
 
 .tutorial-btn-play:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 24px rgba(126, 200, 200, 0.4);
+    box-shadow: 0 6px 0 var(--madera-canto), 0 16px 22px rgba(58, 34, 16, 0.35);
 }
 
 .tutorial-btn-skip {
@@ -1414,4 +1615,43 @@ body.modo-tutorial main {
     .tutorial-pos { width: 70px; height: 70px; }
     .tutorial-title { font-size: 1.4rem; }
     .tutorial-text { font-size: 1.1rem; }
+}
+
+/* Tutorial compacto en móvil horizontal, para que el botón "Jugar" no quede fuera.
+   OJO con la CASCADA: a igual especificidad gana la regla que aparece MÁS ABAJO en el
+   archivo. Por eso este bloque va después de los estilos base del tutorial y no arriba. */
+@media screen and (max-height: 520px) and (orientation: landscape) {
+    .tutorial-content {
+        gap: 0.5rem;
+        padding: 0.25rem 1rem;
+    }
+
+    .tutorial-title {
+        font-size: 1.2rem;
+        margin: 0;
+    }
+
+    .tutorial-board {
+        gap: 1.2rem;
+        padding: 0.9rem 2rem;
+    }
+
+    .tutorial-pos {
+        width: 60px;
+        height: 60px;
+    }
+
+    .tutorial-steps-indicator {
+        margin: 0.25rem 0 0;
+    }
+
+    .tutorial-text {
+        font-size: 1rem;
+        min-height: 0;
+    }
+
+    .tutorial-btn-play {
+        padding: 0.5rem 2rem;
+        font-size: 1rem;
+    }
 }
